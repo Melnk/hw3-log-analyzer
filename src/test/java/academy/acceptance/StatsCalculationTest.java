@@ -1,17 +1,15 @@
 package academy.acceptance;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import picocli.CommandLine;
-
 import academy.Application;
-
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import picocli.CommandLine;
 
 public class StatsCalculationTest {
 
@@ -31,16 +29,19 @@ public class StatsCalculationTest {
     void happyPathTest() {
         // Запускаем приложение с локальным log-файлом
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "src/test/resources/sample.log",
-                "--format", "json",
-                "--output", "target/stats-result.json");
+                .execute(
+                        "--path",
+                        "src/test/resources/sample.log",
+                        "--format",
+                        "json",
+                        "--output",
+                        "target/stats-result.json");
 
         // Проверяем успешное завершение
         assertEquals(0, exitCode, "Приложение должно успешно обработать локальный файл");
 
         // Проверяем что статистический отчет создан
-        assertTrue(Files.exists(Paths.get("target/stats-result.json")),
-            "Статистический отчет должен быть создан");
+        assertTrue(Files.exists(Paths.get("target/stats-result.json")), "Статистический отчет должен быть создан");
 
         try {
             // Проверяем что файл не пустой и содержит данные

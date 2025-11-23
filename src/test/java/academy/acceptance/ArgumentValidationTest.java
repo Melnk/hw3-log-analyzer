@@ -1,24 +1,19 @@
 package academy.acceptance;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
-
-import picocli.CommandLine;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
-
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.ValueSource;
+import picocli.CommandLine;
 
 public class ArgumentValidationTest {
 
@@ -39,9 +34,7 @@ public class ArgumentValidationTest {
     void test1() {
         // Пытаемся обработать несуществующий локальный файл
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "non-existent-file.log",
-                "--format", "json",
-                "--output", "target/test-output.json");
+                .execute("--path", "non-existent-file.log", "--format", "json", "--output", "target/test-output.json");
 
         // Должна быть ошибка валидации
         assertNotEquals(0, exitCode, "Несуществующий файл должен вызывать ошибку");
@@ -52,9 +45,13 @@ public class ArgumentValidationTest {
     void test2() {
         // Пытаемся обработать несуществующий URL
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "https://example.com/non-existent-file.log",
-                "--format", "json",
-                "--output", "target/test-output.json");
+                .execute(
+                        "--path",
+                        "https://example.com/non-existent-file.log",
+                        "--format",
+                        "json",
+                        "--output",
+                        "target/test-output.json");
 
         // Должна быть ошибка (либо при валидации, либо при загрузке)
         assertNotEquals(0, exitCode, "Несуществующий удаленный файл должен вызывать ошибку");
@@ -74,9 +71,13 @@ public class ArgumentValidationTest {
 
         // Пытаемся обработать файл с неподдерживаемым расширением
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "target/test-file" + extension,
-                "--format", "json",
-                "--output", "target/test-output.json");
+                .execute(
+                        "--path",
+                        "target/test-file" + extension,
+                        "--format",
+                        "json",
+                        "--output",
+                        "target/test-output.json");
 
         // Должна быть ошибка (если приложение проверяет расширения входных файлов)
         // Если не проверяет - тест может пройти, что тоже нормально
@@ -96,9 +97,13 @@ public class ArgumentValidationTest {
     void test5(String format) {
         // Пытаемся использовать неподдерживаемый формат вывода
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "src/test/resources/sample.log",
-                "--format", format,
-                "--output", "target/test-output." + format);
+                .execute(
+                        "--path",
+                        "src/test/resources/sample.log",
+                        "--format",
+                        format,
+                        "--output",
+                        "target/test-output." + format);
 
         // Должна быть ошибка валидации формата
         assertNotEquals(0, exitCode, "Неподдерживаемый формат '" + format + "' должен вызывать ошибку");
@@ -111,16 +116,16 @@ public class ArgumentValidationTest {
         String[] args;
         switch (argument) {
             case "--path", "-p":
-                args = new String[]{"--format", "json", "--output", "target/test-output.json"};
+                args = new String[] {"--format", "json", "--output", "target/test-output.json"};
                 break;
             case "--output", "-o":
-                args = new String[]{"--path", "src/test/resources/sample.log", "--format", "json"};
+                args = new String[] {"--path", "src/test/resources/sample.log", "--format", "json"};
                 break;
             case "--format", "-f":
-                args = new String[]{"--path", "src/test/resources/sample.log", "--output", "target/test-output.json"};
+                args = new String[] {"--path", "src/test/resources/sample.log", "--output", "target/test-output.json"};
                 break;
             default:
-                args = new String[]{};
+                args = new String[] {};
         }
 
         // Пытаемся запустить без обязательного параметра
@@ -136,10 +141,15 @@ public class ArgumentValidationTest {
     void test9(String argument) {
         // Пытаемся использовать неподдерживаемый параметр
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "src/test/resources/sample.log",
-                "--format", "json",
-                "--output", "target/test-output.json",
-                argument, "some-value");
+                .execute(
+                        "--path",
+                        "src/test/resources/sample.log",
+                        "--format",
+                        "json",
+                        "--output",
+                        "target/test-output.json",
+                        argument,
+                        "some-value");
 
         // Должна быть ошибка неизвестного параметра
         assertNotEquals(0, exitCode, "Неподдерживаемый параметр '" + argument + "' должен вызывать ошибку");
@@ -150,23 +160,28 @@ public class ArgumentValidationTest {
     void validArgumentsTest() {
         // Проверяем что валидные аргументы работают
         int exitCode = new CommandLine(new Application())
-            .execute("--path", "src/test/resources/sample.log",
-                "--format", "json",
-                "--output", "target/valid-test.json");
+                .execute(
+                        "--path",
+                        "src/test/resources/sample.log",
+                        "--format",
+                        "json",
+                        "--output",
+                        "target/valid-test.json");
 
         // Должен быть успех
         assertEquals(0, exitCode, "Валидные аргументы должны обрабатываться успешно");
-        assertTrue(Files.exists(Paths.get("target/valid-test.json")),
-            "При валидных аргументах должен создаваться выходной файл");
+        assertTrue(
+                Files.exists(Paths.get("target/valid-test.json")),
+                "При валидных аргументах должен создаваться выходной файл");
     }
 
     private static Stream<Arguments> test6ArgumentsSource() {
         return Stream.of(
-            Arguments.of("markdown", "./results.txt"),
-            Arguments.of("json", "./results.md"),
-            Arguments.of("adoc", "./results.ad1"),
-            Arguments.of("json", "output.xml"),
-            Arguments.of("markdown", "report.doc"));
+                Arguments.of("markdown", "./results.txt"),
+                Arguments.of("json", "./results.md"),
+                Arguments.of("adoc", "./results.ad1"),
+                Arguments.of("json", "output.xml"),
+                Arguments.of("markdown", "report.doc"));
     }
 
     // Вспомогательный метод для assertEquals

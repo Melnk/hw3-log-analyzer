@@ -1,17 +1,17 @@
 package academy.parse;
 
-import academy.model.LogEntry;
-import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
+
+import academy.model.LogEntry;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 
 class LineParserTest {
 
     @Test
     void parseValidLine() {
-        String line = "93.180.71.3 - - [17/May/2015:08:05:32 +0000] \"GET /downloads/product_1 HTTP/1.1\" 304 0 \"-\" \"Agent\"";
+        String line =
+                "93.180.71.3 - - [17/May/2015:08:05:32 +0000] \"GET /downloads/product_1 HTTP/1.1\" 304 0 \"-\" \"Agent\"";
         LineParser parser = new LineParser();
         Optional<LogEntry> result = parser.parse(line, true);
         assertTrue(result.isPresent());
@@ -34,4 +34,3 @@ class LineParserTest {
         assertTrue(result.isEmpty());
     }
 }
-

@@ -1,7 +1,6 @@
 package academy.stats;
 
 import academy.model.LogEntry;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -40,15 +39,14 @@ public class BasicStatsCollector implements StatsCollector {
     @Override
     public StatsResult build() {
         return new StatsResult(
-            totalRequests,
-            Map.copyOf(requestsByStatus),
-            Map.copyOf(requestsByIp),
-            Map.copyOf(requestsByPath),
-            totalBytes,
-            firstRequest,
-            lastRequest,
-            Map.copyOf(requestsPerDate),
-            Set.copyOf(uniqueProtocols)
-        );
+                totalRequests,
+                Map.copyOf(requestsByStatus),
+                Map.copyOf(requestsByIp),
+                Map.copyOf(requestsByPath),
+                totalBytes,
+                firstRequest,
+                lastRequest,
+                Map.copyOf(requestsPerDate),
+                Set.copyOf(uniqueProtocols));
     }
 }

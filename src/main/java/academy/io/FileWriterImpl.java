@@ -11,10 +11,6 @@ public class FileWriterImpl {
 
         Files.createDirectories(p.getParent());
 
-        Files.writeString(
-            p,
-            content,
-            StandardOpenOption.CREATE_NEW
-        );
+        Files.writeString(p, content, StandardOpenOption.CREATE_NEW);
     }
 }
