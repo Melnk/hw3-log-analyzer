@@ -130,8 +130,6 @@ public class Application implements Runnable {
             throw new CommandLine.ParameterException(new CommandLine(this), "Укажите --output");
         }
 
-        Path outPath = Path.of(outputPath);
-
         // Проверка существования входных файлов
         for (String path : logPaths) {
             if (!path.contains("*") && !Files.exists(Path.of(path))) {

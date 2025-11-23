@@ -9,7 +9,10 @@ public class FileWriterImpl {
     public void write(String path, String content) throws Exception {
         var p = Path.of(path);
 
-        Files.createDirectories(p.getParent());
+        Path parent = p.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
 
         Files.writeString(p, content, StandardOpenOption.CREATE_NEW);
     }
