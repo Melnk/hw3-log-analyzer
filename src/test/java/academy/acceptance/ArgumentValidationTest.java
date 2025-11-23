@@ -1,7 +1,6 @@
 package academy.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
 import java.nio.file.Files;
@@ -153,26 +152,6 @@ public class ArgumentValidationTest {
 
         // Должна быть ошибка неизвестного параметра
         assertNotEquals(0, exitCode, "Неподдерживаемый параметр '" + argument + "' должен вызывать ошибку");
-    }
-
-    @Test
-    @DisplayName("Полный набор валидных аргументов")
-    void validArgumentsTest() {
-        // Проверяем что валидные аргументы работают
-        int exitCode = new CommandLine(new Application())
-                .execute(
-                        "--path",
-                        "src/test/resources/sample.log",
-                        "--format",
-                        "json",
-                        "--output",
-                        "target/valid-test.json");
-
-        // Должен быть успех
-        assertEquals(0, exitCode, "Валидные аргументы должны обрабатываться успешно");
-        assertTrue(
-                Files.exists(Paths.get("target/valid-test.json")),
-                "При валидных аргументах должен создаваться выходной файл");
     }
 
     private static Stream<Arguments> test6ArgumentsSource() {

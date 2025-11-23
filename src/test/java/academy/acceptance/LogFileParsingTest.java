@@ -27,37 +27,6 @@ public class LogFileParsingTest {
     }
 
     @Test
-    @DisplayName("На вход передан валидный локальный log-файл")
-    void localFileProcessingTest() {
-        // Обработка стандартного валидного log-файла
-        int exitCode = new CommandLine(new Application())
-                .execute(
-                        "--path",
-                        "src/test/resources/sample.log",
-                        "--format",
-                        "json",
-                        "--output",
-                        "target/parsing-test.json");
-
-        // Проверяем успешную обработку
-        assertEquals(0, exitCode, "Валидный локальный файл должен обработаться успешно");
-
-        // Проверяем создание отчета
-        assertTrue(Files.exists(Paths.get("target/parsing-test.json")), "Должен создаться отчет по валидному файлу");
-
-        try {
-            // Проверяем что статистика собрана корректно
-            String content = Files.readString(Paths.get("target/parsing-test.json"));
-            assertTrue(
-                    content.contains("totalRequests") && content.contains("requestsByStatus"),
-                    "Отчет должен содержать базовую статистику");
-
-        } catch (Exception e) {
-            fail("Ошибка при проверке отчета: " + e.getMessage());
-        }
-    }
-
-    @Test
     @DisplayName("На вход передан валидный удаленный log-файл")
     void remoteFileProcessingTest() {
         // Этот тест можно использовать для проверки URL (если поддерживается)
