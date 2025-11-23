@@ -2,9 +2,7 @@ package academy.format;
 
 import academy.stats.StatsResult;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class MarkdownFormatter implements Formatter {
 
@@ -31,7 +29,7 @@ public class MarkdownFormatter implements Formatter {
         sb.append("#### Запросы по статусам\n\n");
         sb.append("| Код | Количество |\n");
         sb.append("|:---:|-----------:|\n");
-        for (var e : sortByValueDesc(result.requestsByStatus())) {
+        for (var e : FormattingUtils.sortByValueDesc(result.requestsByStatus())) {
             sb.append("| ")
                     .append(e.getKey())
                     .append(" | ")
@@ -42,7 +40,7 @@ public class MarkdownFormatter implements Formatter {
         sb.append("\n#### Топ путей\n\n");
         sb.append("| Путь | Количество |\n");
         sb.append("|:-----|-----------:|\n");
-        for (var e : sortByValueDesc(result.requestsByPath())) {
+        for (var e : FormattingUtils.sortByValueDesc(result.requestsByPath())) {
             sb.append("| ")
                     .append(e.getKey())
                     .append(" | ")
@@ -65,11 +63,5 @@ public class MarkdownFormatter implements Formatter {
         result.uniqueProtocols().forEach(p -> sb.append("* ").append(p).append("\n"));
 
         return sb.toString();
-    }
-
-    private <K> java.util.List<Map.Entry<K, Long>> sortByValueDesc(Map<K, Long> map) {
-        return map.entrySet().stream()
-                .sorted(Map.Entry.<K, Long>comparingByValue(Comparator.reverseOrder()))
-                .collect(Collectors.toList());
     }
 }
