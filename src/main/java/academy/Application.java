@@ -111,10 +111,12 @@ public class Application implements Runnable {
 
         } catch (CommandLine.ParameterException e) {
             logger.error("Неверные параметры: {}", e.getMessage());
-            throw new RuntimeException("Validation error", e);
+            // Не бросаем исключение, просто логируем
+            throw e; // Picocli сам обработает это
         } catch (Exception e) {
             logger.error("Непредвиденная ошибка", e);
-            throw new RuntimeException("Unexpected error", e);
+            // Не бросаем RuntimeException, используем специфичные для Picocli
+            throw new CommandLine.ExecutionException(new CommandLine(this), "Ошибка выполнения: " + e.getMessage(), e);
         }
     }
 
