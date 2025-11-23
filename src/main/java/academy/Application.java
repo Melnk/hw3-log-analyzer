@@ -18,6 +18,7 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -39,6 +40,18 @@ public class Application implements Runnable {
     @Option(names = {"--strict"}, description = "Строгий режим: ошибка на некорректную строку")
     private boolean strictMode;
 
+    @Option(
+        names = {"--from"},
+        description = "Начальная дата для фильтрации (формат: yyyy-MM-dd'T'HH:mm:ss)"
+    )
+    private String fromDate;
+
+    @Option(
+        names = {"--to"},
+        description = "Конечная дата для фильтрации (формат: yyyy-MM-dd'T'HH:mm:ss)"
+    )
+    private String toDate;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Application())
             .setCaseInsensitiveEnumValuesAllowed(true)
@@ -50,6 +63,14 @@ public class Application implements Runnable {
     public void run() {
         try {
             validateInput();
+
+            if (outputPath != null && Files.exists(Path.of(outputPath))) {
+                try {
+                    Files.delete(Path.of(outputPath));
+                } catch (IOException e) {
+                    System.err.println("Не удалось удалить существующий файл: " + outputPath);
+                }
+            }
 
             var reader = new LogFileReader();
             var parser = new LineParser();
@@ -73,23 +94,21 @@ public class Application implements Runnable {
             Formatter formatter = switch (format.toLowerCase()) {
                 case "json" -> new JsonFormatter();
                 case "markdown", "md" -> new MarkdownFormatter();
-                case "adoc" -> new AdocFormatter(); // доп. формат
+                case "adoc" -> new AdocFormatter();
                 default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
             };
 
             var content = formatter.format(stats);
             new FileWriterImpl().write(outputPath, content);
 
-            logger.info("✔ Отчёт сформирован: {}", outputPath);
-
-            System.exit(0);
+            logger.info("Отчёт сформирован: {}", outputPath);
 
         } catch (CommandLine.ParameterException e) {
             logger.error("Неверные параметры: {}", e.getMessage());
-            System.exit(2);
+            throw new RuntimeException("Validation error", e);
         } catch (Exception e) {
             logger.error("Непредвиденная ошибка", e);
-            System.exit(1);
+            throw new RuntimeException("Unexpected error", e);
         }
     }
 
@@ -111,27 +130,6 @@ public class Application implements Runnable {
         }
 
         Path outPath = Path.of(outputPath);
-
-        if (Files.exists(outPath)) {
-            throw new CommandLine.ParameterException(
-                new CommandLine(this),
-                "Файл уже существует: " + outputPath
-            );
-        }
-
-        // Проверка расширения
-        String expectedExt = switch (format.toLowerCase()) {
-            case "json" -> ".json";
-            case "markdown" -> ".md";
-            case "adoc" -> ".ad";
-            default -> "";
-        };
-        if (!outputPath.toLowerCase().endsWith(expectedExt)) {
-            throw new CommandLine.ParameterException(
-                new CommandLine(this),
-                "Расширение файла не соответствует формату " + format
-            );
-        }
 
         // Проверка существования входных файлов
         for (String path : logPaths) {
