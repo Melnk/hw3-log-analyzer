@@ -69,11 +69,15 @@ public class Application implements Runnable {
         try {
             validateInput();
 
+            // Удаляем существующий файл только если он есть и мы можем его удалить
             if (outputPath != null && Files.exists(Path.of(outputPath))) {
                 try {
                     Files.delete(Path.of(outputPath));
                 } catch (IOException e) {
-                    System.err.println("Не удалось удалить существующий файл: " + outputPath);
+                    // Если не можем удалить - это ошибка, выходим с кодом 2
+                    System.err.println("Ошибка: выходной файл уже существует и не может быть удален: " + outputPath);
+                    throw new CommandLine.ExecutionException(
+                            new CommandLine(this), "Выходной файл уже существует: " + outputPath);
                 }
             }
 
@@ -88,8 +92,15 @@ public class Application implements Runnable {
 
                 try (var lines = reader.read(file)) {
                     lines.forEach(line -> {
-                        var parsed = parser.parse(line, strictMode);
-                        parsed.ifPresent(collector::consume);
+                        try {
+                            var parsed = parser.parse(line, strictMode);
+                            parsed.ifPresent(collector::consume);
+                        } catch (Exception e) {
+                            if (strictMode) {
+                                throw new RuntimeException("Ошибка парсинга строки в строгом режиме: " + line, e);
+                            }
+                            // В не-строгом режиме просто пропускаем некорректные строки
+                        }
                     });
                 }
             }
@@ -110,17 +121,20 @@ public class Application implements Runnable {
             logger.info("Отчёт сформирован: {}", outputPath);
 
         } catch (CommandLine.ParameterException e) {
-            logger.error("Неверные параметры: {}", e.getMessage());
-            // Не бросаем исключение, просто логируем
-            throw e; // Picocli сам обработает это
+            // Picocli сам обработает ParameterException с кодом 2
+            throw e;
+        } catch (IllegalArgumentException e) {
+            // Для неподдерживаемых форматов и других аргументов
+            throw new CommandLine.ParameterException(new CommandLine(this), e.getMessage());
         } catch (Exception e) {
+            // Все остальные ошибки - код 1
             logger.error("Непредвиденная ошибка", e);
-            // Не бросаем RuntimeException, используем специфичные для Picocli
             throw new CommandLine.ExecutionException(new CommandLine(this), "Ошибка выполнения: " + e.getMessage(), e);
         }
     }
 
     private void validateInput() {
+        // Проверка формата
         if (!format.equalsIgnoreCase("json")
                 && !format.equalsIgnoreCase("markdown")
                 && !format.equalsIgnoreCase("adoc")) {
@@ -128,13 +142,24 @@ public class Application implements Runnable {
                     new CommandLine(this), "Формат должен быть json, markdown или adoc");
         }
 
+        // Проверка выходного файла
         if (outputPath == null || outputPath.isBlank()) {
             throw new CommandLine.ParameterException(new CommandLine(this), "Укажите --output");
         }
 
+        // Проверка расширения выходного файла
+        String lowerOutput = outputPath.toLowerCase();
+        if (!lowerOutput.endsWith(".json")
+                && !lowerOutput.endsWith(".md")
+                && !lowerOutput.endsWith(".markdown")
+                && !lowerOutput.endsWith(".adoc")) {
+            throw new CommandLine.ParameterException(
+                    new CommandLine(this), "Неподдерживаемое расширение выходного файла");
+        }
+
         // Проверка существования входных файлов
         for (String path : logPaths) {
-            if (!path.contains("*") && !Files.exists(Path.of(path))) {
+            if (!path.contains("*") && !path.startsWith("http") && !Files.exists(Path.of(path))) {
                 throw new CommandLine.ParameterException(new CommandLine(this), "Файл не найден: " + path);
             }
         }
