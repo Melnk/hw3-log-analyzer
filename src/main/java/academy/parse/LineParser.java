@@ -13,51 +13,44 @@ import java.util.regex.Pattern;
 public class LineParser {
 
     private static final Pattern LOG_PATTERN = Pattern.compile(
-            "^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] " + "\"(?<method>\\S+) (?<path>\\S+) (?<protocol>\\S+)\" "
-                    + "(?<status>\\d{3}) (?<bytes>\\d+) "
-                    + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
+        "^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] "
+            + "\"(?<method>\\S+) (?<path>\\S+) (?<protocol>\\S+)\" "
+            + "(?<status>\\d{3}) (?<bytes>[\\d-]+) "
+            + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
 
     private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+        DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
 
     public Optional<LogEntry> parse(String line, boolean strict) {
-        if (line == null || line.trim().isEmpty()) {
-            if (strict) throw new RuntimeException("Пустая строка лога");
+        if (line == null || line.isBlank()) {
+            if (strict) throw new RuntimeException("Пустая строка");
             return Optional.empty();
         }
 
-        Matcher matcher = LOG_PATTERN.matcher(line);
-
-        if (!matcher.matches()) {
-            if (strict) throw new RuntimeException("Некорректный формат строки лога: " + line);
+        Matcher m = LOG_PATTERN.matcher(line);
+        if (!m.matches()) {
+            if (strict) throw new RuntimeException("Некорректная строка: " + line);
             return Optional.empty();
         }
 
         try {
-            ZonedDateTime zdt = ZonedDateTime.parse(matcher.group("date"), DATE_FORMAT);
-            LocalDateTime datetime = zdt.toLocalDateTime();
+            ZonedDateTime zdt = ZonedDateTime.parse(m.group("date"), DATE_FORMAT);
+            LocalDateTime ts = zdt.toLocalDateTime();
 
-            int status = Integer.parseInt(matcher.group("status"));
-            String bytesStr = matcher.group("bytes");
-            long bytes = bytesStr.equals("-") ? 0 : Long.parseLong(bytesStr);
+            long bytes = "-".equals(m.group("bytes")) ? 0 : Long.parseLong(m.group("bytes"));
 
             return Optional.of(new LogEntry(
-                    matcher.group("ip"),
-                    datetime,
-                    matcher.group("method"),
-                    matcher.group("path"),
-                    matcher.group("protocol"),
-                    status,
-                    bytes,
-                    matcher.group("agent"),
-                    matcher.group("referrer")));
+                m.group("ip"),
+                ts,
+                m.group("method"),
+                m.group("path"),
+                m.group("protocol"),
+                Integer.parseInt(m.group("status")),
+                bytes,
+                m.group("agent"),
+                m.group("referrer")
+            ));
 
-        } catch (DateTimeParseException e) {
-            if (strict) throw new RuntimeException("Ошибка парсинга даты: " + matcher.group("date"), e);
-            return Optional.empty();
-        } catch (NumberFormatException e) {
-            if (strict) throw new RuntimeException("Ошибка парсинга чисел в строке: " + line, e);
-            return Optional.empty();
         } catch (Exception e) {
             if (strict) throw new RuntimeException("Ошибка парсинга строки: " + line, e);
             return Optional.empty();
