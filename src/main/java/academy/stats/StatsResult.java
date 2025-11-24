@@ -5,15 +5,14 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 public record StatsResult(
-    long totalRequests,
-    Map<Integer, Long> requestsByStatus,
-    Map<String, Long> requestsByIp,
-    Map<String, Long> requestsByPath,
-    long totalBytes,
-    LocalDateTime firstRequest,
-    LocalDateTime lastRequest,
-    Map<LocalDate, Long> requestsPerDate,
-    double avgSize,
-    long maxSize,
-    long p95Size
-) {}
+        long totalRequests,
+        Map<Integer, Long> requestsByStatus,
+        Map<String, Long> requestsByIp,
+        Map<String, Long> requestsByPath,
+        long totalBytes,
+        LocalDateTime firstRequest,
+        LocalDateTime lastRequest,
+        Map<LocalDate, Long> requestsPerDate,
+        double avgSize,
+        long maxSize,
+        long p95Size) {}

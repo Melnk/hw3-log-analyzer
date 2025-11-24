@@ -52,17 +52,16 @@ public class BasicStatsCollector implements StatsCollector {
         }
 
         return new StatsResult(
-            totalRequests,
-            Map.copyOf(requestsByStatus),
-            Map.copyOf(requestsByIp),
-            Map.copyOf(requestsByPath),
-            totalBytes,
-            firstRequest,
-            lastRequest,
-            Map.copyOf(requestsPerDate),
-            avg,
-            max,
-            p95
-        );
+                totalRequests,
+                Map.copyOf(requestsByStatus),
+                Map.copyOf(requestsByIp),
+                Map.copyOf(requestsByPath),
+                totalBytes,
+                firstRequest,
+                lastRequest,
+                Map.copyOf(requestsPerDate),
+                avg,
+                max,
+                p95);
     }
 }

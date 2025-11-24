@@ -6,55 +6,66 @@ import academy.io.LogFileReader;
 import academy.parse.LineParser;
 import academy.stats.BasicStatsCollector;
 import academy.stats.StatsCollector;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import picocli.CommandLine;
-import picocli.CommandLine.Command;
-import picocli.CommandLine.Option;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 
 @Command(name = "logstat", version = "1.0", mixinStandardHelpOptions = true)
 public class Application implements Runnable {
 
-    private static final DateTimeFormatter DATE_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     private final Logger logger = LogManager.getLogger(Application.class);
 
-    @Option(names = {"-p", "--path"}, required = true, description = "Путь к логам (глоб или URL)")
+    @Option(
+            names = {"-p", "--path"},
+            required = true,
+            description = "Путь к логам (глоб или URL)")
     private List<String> logPaths;
 
-    @Option(names = {"-o", "--output"}, required = true, description = "Путь файла вывода")
+    @Option(
+            names = {"-o", "--output"},
+            required = true,
+            description = "Путь файла вывода")
     private String outputPath;
 
-    @Option(names = {"-f", "--format"}, required = true, description = "Формат: json | markdown | adoc")
+    @Option(
+            names = {"-f", "--format"},
+            required = true,
+            description = "Формат: json | markdown | adoc")
     private String format;
 
-    @Option(names = {"--strict"}, description = "Строгий режим")
+    @Option(
+            names = {"--strict"},
+            description = "Строгий режим")
     private boolean strictMode;
 
-    @Option(names = {"--from"}, description = "Начальная дата (yyyy-MM-dd'T'HH:mm:ss)")
+    @Option(
+            names = {"--from"},
+            description = "Начальная дата (yyyy-MM-dd'T'HH:mm:ss)")
     private String fromDate;
 
-    @Option(names = {"--to"}, description = "Конечная дата (yyyy-MM-dd'T'HH:mm:ss)")
+    @Option(
+            names = {"--to"},
+            description = "Конечная дата (yyyy-MM-dd'T'HH:mm:ss)")
     private String toDate;
 
     @Override
     public void run() {
         try {
-            validateInput();  // <-- Валидация теперь в самом начале
+            validateInput(); // <-- Валидация теперь в самом начале
 
             if (Files.exists(Path.of(outputPath))) {
                 throw new CommandLine.ParameterException(
-                    new CommandLine(this),
-                    "Выходной файл уже существует: " + outputPath
-                );
+                        new CommandLine(this), "Выходной файл уже существует: " + outputPath);
             }
 
             StatsCollector collector = new BasicStatsCollector();
@@ -93,11 +104,7 @@ public class Application implements Runnable {
 
         } catch (Exception e) {
             logger.error("Ошибка выполнения", e);
-            throw new CommandLine.ExecutionException(
-                new CommandLine(this),
-                "Ошибка выполнения: " + e.getMessage(),
-                e
-            );
+            throw new CommandLine.ExecutionException(new CommandLine(this), "Ошибка выполнения: " + e.getMessage(), e);
         }
     }
 
@@ -106,8 +113,7 @@ public class Application implements Runnable {
             case "json" -> new JsonFormatter();
             case "markdown", "md" -> new MarkdownFormatter();
             case "adoc" -> new AdocFormatter();
-            default -> throw new CommandLine.ParameterException(new CommandLine(this),
-                "Неподдерживаемый формат: " + f);
+            default -> throw new CommandLine.ParameterException(new CommandLine(this), "Неподдерживаемый формат: " + f);
         };
     }
 
@@ -127,8 +133,8 @@ public class Application implements Runnable {
 
     private void validateInput() {
         if (!hasValidExtension(outputPath)) {
-            throw new CommandLine.ParameterException(new CommandLine(this),
-                "Неподдерживаемое расширение выходного файла");
+            throw new CommandLine.ParameterException(
+                    new CommandLine(this), "Неподдерживаемое расширение выходного файла");
         }
 
         // Проверка дат
@@ -139,8 +145,7 @@ public class Application implements Runnable {
             try {
                 fromParsed = LocalDateTime.parse(fromDate, DATE_FORMAT);
             } catch (DateTimeParseException e) {
-                throw new CommandLine.ParameterException(new CommandLine(this),
-                    "Неверный формат даты --from");
+                throw new CommandLine.ParameterException(new CommandLine(this), "Неверный формат даты --from");
             }
         }
 
@@ -148,26 +153,23 @@ public class Application implements Runnable {
             try {
                 toParsed = LocalDateTime.parse(toDate, DATE_FORMAT);
             } catch (DateTimeParseException e) {
-                throw new CommandLine.ParameterException(new CommandLine(this),
-                    "Неверный формат даты --to");
+                throw new CommandLine.ParameterException(new CommandLine(this), "Неверный формат даты --to");
             }
         }
 
         if (fromParsed != null && toParsed != null && fromParsed.isAfter(toParsed)) {
-            throw new CommandLine.ParameterException(new CommandLine(this),
-                "--from не может быть позже --to");
+            throw new CommandLine.ParameterException(new CommandLine(this), "--from не может быть позже --to");
         }
 
         // Проверка входных файлов
         for (String path : logPaths) {
             if (!path.contains("*") && !path.startsWith("http")) {
                 if (!Files.exists(Path.of(path))) {
-                    throw new CommandLine.ParameterException(new CommandLine(this),
-                        "Файл не найден: " + path);
+                    throw new CommandLine.ParameterException(new CommandLine(this), "Файл не найден: " + path);
                 }
                 if (!isValidLogExtension(path)) {
-                    throw new CommandLine.ParameterException(new CommandLine(this),
-                        "Неподдерживаемый формат входного файла: " + path);
+                    throw new CommandLine.ParameterException(
+                            new CommandLine(this), "Неподдерживаемый формат входного файла: " + path);
                 }
             }
         }
@@ -175,15 +177,15 @@ public class Application implements Runnable {
 
     private boolean isValidLogExtension(String filename) {
         return endsWithIgnoreCase(filename, ".log")
-            || endsWithIgnoreCase(filename, ".txt")
-            || endsWithIgnoreCase(filename, ".gz");
+                || endsWithIgnoreCase(filename, ".txt")
+                || endsWithIgnoreCase(filename, ".gz");
     }
 
     private boolean hasValidExtension(String filename) {
         return endsWithIgnoreCase(filename, ".json")
-            || endsWithIgnoreCase(filename, ".md")
-            || endsWithIgnoreCase(filename, ".markdown")
-            || endsWithIgnoreCase(filename, ".adoc");
+                || endsWithIgnoreCase(filename, ".md")
+                || endsWithIgnoreCase(filename, ".markdown")
+                || endsWithIgnoreCase(filename, ".adoc");
     }
 
     private boolean endsWithIgnoreCase(String str, String suffix) {
