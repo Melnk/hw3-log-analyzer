@@ -11,17 +11,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class LineParser {
-    // Основной паттерн для стандартного формата логов
     private static final Pattern LOG_PATTERN = Pattern.compile("^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] "
             + "\"(?<method>\\S+) (?<path>[^\\s\"]+) (?<protocol>\\S+)\" "
             + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
             + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
-
-    // Fallback паттерн для строк с пробелами в пути
-    private static final Pattern FALLBACK_PATTERN = Pattern.compile(
-            "^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] " + "\"(?<method>\\S+) (?<path>[^\"]+) (?<protocol>\\S+)\" "
-                    + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
-                    + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
@@ -36,7 +29,12 @@ public class LineParser {
 
         Matcher matcher = LOG_PATTERN.matcher(line);
         if (!matcher.matches()) {
-            // Пробуем fallback паттерн для строк с пробелами в пути
+            // Fallback для строк с пробелами в пути
+            Pattern FALLBACK_PATTERN = Pattern.compile("^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] "
+                    + "\"(?<method>\\S+) (?<path>[^\"]+) (?<protocol>\\S+)\" "
+                    + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
+                    + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
+
             matcher = FALLBACK_PATTERN.matcher(line);
             if (!matcher.matches()) {
                 if (strict) throw new RuntimeException("Некорректный формат строки лога: " + line);
@@ -46,7 +44,7 @@ public class LineParser {
 
         try {
             String dateStr = matcher.group("date");
-            // Нормализуем пробелы в часовом поясе
+            // Исправляем пробелы в часовом поясе
             dateStr = dateStr.replaceAll("\\s+", " ");
 
             ZonedDateTime zdt = ZonedDateTime.parse(dateStr, DATE_FORMAT);
