@@ -137,9 +137,13 @@ public class Application implements Runnable {
 
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
+        // Сохраняем результат парсинга в переменные
+        LocalDateTime fromDateParsed = null;
+        LocalDateTime toDateParsed = null;
+
         if (fromDate != null) {
             try {
-                LocalDateTime.parse(fromDate, dateFormatter);
+                fromDateParsed = LocalDateTime.parse(fromDate, dateFormatter);
             } catch (DateTimeParseException e) {
                 throw new CommandLine.ParameterException(
                         new CommandLine(this), "Неверный формат даты для --from: " + fromDate);
@@ -148,7 +152,7 @@ public class Application implements Runnable {
 
         if (toDate != null) {
             try {
-                LocalDateTime.parse(toDate, dateFormatter);
+                toDateParsed = LocalDateTime.parse(toDate, dateFormatter);
             } catch (DateTimeParseException e) {
                 throw new CommandLine.ParameterException(
                         new CommandLine(this), "Неверный формат даты для --to: " + toDate);
@@ -156,9 +160,8 @@ public class Application implements Runnable {
         }
 
         if (fromDate != null && toDate != null) {
-            LocalDateTime from = LocalDateTime.parse(fromDate, dateFormatter);
-            LocalDateTime to = LocalDateTime.parse(toDate, dateFormatter);
-            if (from.isAfter(to)) {
+            // Используем сохраненные переменные для сравнения
+            if (fromDateParsed.isAfter(toDateParsed)) {
                 throw new CommandLine.ParameterException(new CommandLine(this), "--from не может быть после --to");
             }
         }
@@ -190,7 +193,6 @@ public class Application implements Runnable {
         }
     }
 
-    // ИСПРАВЛЕНИЕ: Выносим проверку расширения в отдельный метод
     private boolean hasValidExtension(String filename) {
         return endsWithIgnoreCase(filename, ".json")
                 || endsWithIgnoreCase(filename, ".md")
