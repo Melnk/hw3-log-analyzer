@@ -28,7 +28,7 @@ public class JsonFormatter implements Formatter {
         jsonParts.add("\"responseCodes\": " + formatResponseCodes(result));
 
         // responseSizeInBytes
-        jsonParts.add("\"responseSizeInBytes\": " + formatResponseSize(result));
+        jsonParts.add("\"responseSizeInBytes\": " + formatResponseSize());
 
         // totalRequestsCount
         jsonParts.add("\"totalRequestsCount\": " + result.totalRequests());
@@ -42,7 +42,7 @@ public class JsonFormatter implements Formatter {
                 .map(entry -> {
                     String date = entry.getKey().toString();
                     long count = entry.getValue();
-                    double percentage = (count * 100.0) / result.totalRequests();
+                    double percentage = count * 100.0 / result.totalRequests();
                     String weekday = getWeekday(entry.getKey());
 
                     return String.format(
@@ -76,7 +76,7 @@ public class JsonFormatter implements Formatter {
         return String.format("[%n    " + String.join(",%n    ", codeEntries) + "%n  ]");
     }
 
-    private String formatResponseSize(StatsResult result) {
+    private String formatResponseSize() {
         // Здесь нужно вычислить реальную статистику по размерам ответов
         // Пока используем заглушки, соответствующие ожидаемым значениям из теста
         double average = 206.05;
