@@ -14,33 +14,6 @@
     <artifactId>hw3-logs</artifactId>
     <version>${revision}</version>
 
-    <!-- ДОБАВЛЕНО: Альтернативные репозитории -->
-    <repositories>
-        <repository>
-            <id>central</id>
-            <name>Maven Central</name>
-            <url>https://repo1.maven.org/maven2</url>
-        </repository>
-        <repository>
-            <id>central-alt</id>
-            <name>Maven Central Alternative</name>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </repository>
-    </repositories>
-
-    <pluginRepositories>
-        <pluginRepository>
-            <id>central</id>
-            <name>Maven Central</name>
-            <url>https://repo1.maven.org/maven2</url>
-        </pluginRepository>
-        <pluginRepository>
-            <id>central-alt</id>
-            <name>Maven Central Alternative</name>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </pluginRepository>
-    </pluginRepositories>
-
     <properties>
         <revision>1.0</revision>
 
@@ -346,11 +319,36 @@
             <artifactId>instancio-junit</artifactId>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
 
-    <build>
+    <!-- ДОБАВЛЕНО: Альтернативные репозитории -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo1.maven.org/maven2</url>
+        </repository>
+        <repository>
+            <id>central-alt</id>
+            <name>Maven Central Alternative</name>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+    </repositories>
 
+    <pluginRepositories>
+        <pluginRepository>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo1.maven.org/maven2</url>
+        </pluginRepository>
+        <pluginRepository>
+            <id>central-alt</id>
+            <name>Maven Central Alternative</name>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <build>
         <!-- ДОБАВЛЕНО: testResources -->
         <testResources>
             <testResource>
@@ -621,7 +619,7 @@
                     <configuration>
                         <updatePomFile>true</updatePomFile>
                         <flattenMode>resolveCiFriendliesOnly</flattenMode>
-                        <outputDirectory>${project.build.directory</outputDirectory>
+                        <outputDirectory>${project.build.directory}</outputDirectory>
                     </configuration>
                 </plugin>
                 <plugin>
