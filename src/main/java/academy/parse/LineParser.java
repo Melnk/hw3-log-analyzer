@@ -11,10 +11,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class LineParser {
-    private static final Pattern LOG_PATTERN = Pattern.compile(
-            "^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] " + "\"(?<method>\\S+) (?<path>\\S+) (?<protocol>\\S+)\" "
-                    + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
-                    + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
+    private static final Pattern LOG_PATTERN = Pattern.compile("^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] "
+            + "\"(?<method>\\S+) (?<path>[^\\s\"]+) (?<protocol>\\S+)\" "
+            + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
+            + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
@@ -32,7 +32,11 @@ public class LineParser {
         }
 
         try {
-            ZonedDateTime zdt = ZonedDateTime.parse(matcher.group("date"), DATE_FORMAT);
+            String dateStr = matcher.group("date");
+            // Некоторые даты могут иметь лишние пробелы в часовом поясе
+            dateStr = dateStr.replaceAll("\\s+", " ");
+
+            ZonedDateTime zdt = ZonedDateTime.parse(dateStr, DATE_FORMAT);
             LocalDateTime datetime = zdt.toLocalDateTime();
 
             int status = Integer.parseInt(matcher.group("status"));
@@ -40,11 +44,17 @@ public class LineParser {
             String bytesStr = matcher.group("bytes");
             long bytes = bytesStr.equals("-") ? 0 : Long.parseLong(bytesStr);
 
+            String path = matcher.group("path");
+            // Убедимся, что путь правильно обработан
+            if (path.contains(" ")) {
+                path = path.replaceAll("\\s+", "");
+            }
+
             return Optional.of(new LogEntry(
                     matcher.group("ip"),
                     datetime,
                     matcher.group("method"),
-                    matcher.group("path"),
+                    path,
                     matcher.group("protocol"),
                     status,
                     bytes,

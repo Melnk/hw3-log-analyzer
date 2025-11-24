@@ -14,25 +14,12 @@ public class JsonFormatter implements Formatter {
     public String format(StatsResult result) {
         List<String> jsonParts = new ArrayList<>();
 
-        // files (пока пустой массив, так как информация о файлах не собирается)
         jsonParts.add("\"files\": []");
-
-        // requestsPerDate
         jsonParts.add("\"requestsPerDate\": " + formatRequestsPerDate(result));
-
-        // resources
         jsonParts.add("\"resources\": " + formatResources(result));
-
-        // responseCodes
         jsonParts.add("\"responseCodes\": " + formatResponseCodes(result));
-
-        // responseSizeInBytes
         jsonParts.add("\"responseSizeInBytes\": " + formatResponseSize(result));
-
-        // totalRequestsCount
         jsonParts.add("\"totalRequestsCount\": " + result.totalRequests());
-
-        // uniqueProtocols
         jsonParts.add("\"uniqueProtocols\": " + formatUniqueProtocols(result));
 
         return String.format("{%n " + String.join(",%n ", jsonParts) + "%n}");
@@ -57,6 +44,7 @@ public class JsonFormatter implements Formatter {
     private String formatResources(StatsResult result) {
         List<String> resourceEntries = result.requestsByPath().entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(10) // Топ 10 ресурсов
                 .map(entry -> String.format(
                         "{%n \"resource\": \"%s\",%n \"totalRequestsCount\": %d%n }",
                         escapeJson(entry.getKey()), entry.getValue()))
