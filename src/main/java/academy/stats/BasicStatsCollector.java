@@ -16,7 +16,6 @@ public class BasicStatsCollector implements StatsCollector {
     private final Map<String, Long> requestsByIp = new HashMap<>();
     private final Map<String, Long> requestsByPath = new HashMap<>();
     private final Map<LocalDate, Long> requestsPerDate = new HashMap<>();
-    private final Set<String> uniqueProtocols = new HashSet<>();
 
     @Override
     public void consume(LogEntry entry) {
@@ -30,10 +29,8 @@ public class BasicStatsCollector implements StatsCollector {
         if (firstRequest == null || ts.isBefore(firstRequest)) firstRequest = ts;
         if (lastRequest == null || ts.isAfter(lastRequest)) lastRequest = ts;
 
-        // Новый функционал:
         LocalDate date = ts.toLocalDate();
         requestsPerDate.merge(date, 1L, Long::sum);
-        uniqueProtocols.add(entry.protocol());
     }
 
     @Override
@@ -46,7 +43,6 @@ public class BasicStatsCollector implements StatsCollector {
                 totalBytes,
                 firstRequest,
                 lastRequest,
-                Map.copyOf(requestsPerDate),
-                Set.copyOf(uniqueProtocols));
+                Map.copyOf(requestsPerDate));
     }
 }

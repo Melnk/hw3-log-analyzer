@@ -2,6 +2,7 @@ package academy.parse;
 
 import academy.model.LogEntry;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
@@ -33,10 +34,12 @@ public class LineParser {
         }
 
         try {
-            LocalDateTime datetime = LocalDateTime.parse(matcher.group("date"), DATE_FORMAT);
+            ZonedDateTime zdt = ZonedDateTime.parse(matcher.group("date"), DATE_FORMAT);
+            LocalDateTime datetime = zdt.toLocalDateTime();
 
             int status = Integer.parseInt(matcher.group("status"));
-            long bytes = Long.parseLong(matcher.group("bytes"));
+            String bytesStr = matcher.group("bytes");
+            long bytes = bytesStr.equals("-") ? 0 : Long.parseLong(bytesStr);
 
             return Optional.of(new LogEntry(
                     matcher.group("ip"),

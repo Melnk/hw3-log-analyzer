@@ -24,7 +24,7 @@ import picocli.CommandLine.Option;
 @Command(name = "logstat", version = "1.0", mixinStandardHelpOptions = true)
 public class Application implements Runnable {
 
-    private static final Logger logger = LogManager.getLogger(Application.class);
+    private final Logger logger = LogManager.getLogger(Application.class);
 
     @Option(
             names = {"-p", "--path"},
@@ -102,7 +102,6 @@ public class Application implements Runnable {
 
             var stats = collector.build();
 
-            // ИСПРАВЛЕНИЕ: Заменяем switch на if-else для избежания toLowerCase()
             Formatter formatter;
             String formatValue = format;
             if ("json".equalsIgnoreCase(formatValue)) {

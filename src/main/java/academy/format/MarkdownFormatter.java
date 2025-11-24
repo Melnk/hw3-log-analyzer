@@ -59,9 +59,6 @@ public class MarkdownFormatter implements Formatter {
                         .append(e.getValue())
                         .append(" |\n"));
 
-        sb.append("\n#### Уникальные протоколы\n\n");
-        result.uniqueProtocols().forEach(p -> sb.append("* ").append(p).append("\n"));
-
         return sb.toString();
     }
 }
