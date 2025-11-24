@@ -9,9 +9,11 @@ import academy.io.LogFileReader;
 import academy.parse.LineParser;
 import academy.stats.BasicStatsCollector;
 import academy.stats.StatsCollector;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -69,16 +71,9 @@ public class Application implements Runnable {
         try {
             validateInput();
 
-            // Удаляем существующий файл только если он есть и мы можем его удалить
-            if (outputPath != null && Files.exists(Path.of(outputPath))) {
-                try {
-                    Files.delete(Path.of(outputPath));
-                } catch (IOException e) {
-                    // Если не можем удалить - это ошибка, выходим с кодом 2
-                    System.err.println("Ошибка: выходной файл уже существует и не может быть удален: " + outputPath);
-                    throw new CommandLine.ExecutionException(
-                            new CommandLine(this), "Выходной файл уже существует: " + outputPath);
-                }
+            if (Files.exists(Path.of(outputPath))) {
+                throw new CommandLine.ParameterException(
+                        new CommandLine(this), "Выходной файл уже существует: " + outputPath);
             }
 
             var reader = new LogFileReader();
@@ -134,7 +129,35 @@ public class Application implements Runnable {
     }
 
     private void validateInput() {
-        // Проверка формата
+
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+
+        if (fromDate != null) {
+            try {
+                LocalDateTime.parse(fromDate, dateFormatter);
+            } catch (DateTimeParseException e) {
+                throw new CommandLine.ParameterException(
+                        new CommandLine(this), "Неверный формат даты для --from: " + fromDate);
+            }
+        }
+
+        if (toDate != null) {
+            try {
+                LocalDateTime.parse(toDate, dateFormatter);
+            } catch (DateTimeParseException e) {
+                throw new CommandLine.ParameterException(
+                        new CommandLine(this), "Неверный формат даты для --to: " + toDate);
+            }
+        }
+
+        if (fromDate != null && toDate != null) {
+            LocalDateTime from = LocalDateTime.parse(fromDate, dateFormatter);
+            LocalDateTime to = LocalDateTime.parse(toDate, dateFormatter);
+            if (from.isAfter(to)) {
+                throw new CommandLine.ParameterException(new CommandLine(this), "--from не может быть после --to");
+            }
+        }
+
         if (!format.equalsIgnoreCase("json")
                 && !format.equalsIgnoreCase("markdown")
                 && !format.equalsIgnoreCase("adoc")) {
