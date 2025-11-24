@@ -102,14 +102,18 @@ public class Application implements Runnable {
 
             var stats = collector.build();
 
-            String formatLower = format.toLowerCase();
-            Formatter formatter =
-                    switch (formatLower) {
-                        case "json" -> new JsonFormatter();
-                        case "markdown", "md" -> new MarkdownFormatter();
-                        case "adoc" -> new AdocFormatter();
-                        default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
-                    };
+            // ИСПРАВЛЕНИЕ: Заменяем switch на if-else для избежания toLowerCase()
+            Formatter formatter;
+            String formatValue = format;
+            if ("json".equalsIgnoreCase(formatValue)) {
+                formatter = new JsonFormatter();
+            } else if ("markdown".equalsIgnoreCase(formatValue) || "md".equalsIgnoreCase(formatValue)) {
+                formatter = new MarkdownFormatter();
+            } else if ("adoc".equalsIgnoreCase(formatValue)) {
+                formatter = new AdocFormatter();
+            } else {
+                throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
+            }
 
             var content = formatter.format(stats);
             new FileWriterImpl().write(outputPath, content);
@@ -166,15 +170,14 @@ public class Application implements Runnable {
                     new CommandLine(this), "Формат должен быть json, markdown или adoc");
         }
 
+        // Проверка выходного файла
         if (outputPath == null || outputPath.isBlank()) {
             throw new CommandLine.ParameterException(new CommandLine(this), "Укажите --output");
         }
 
-        String lowerOutput = outputPath.toLowerCase();
-        if (!lowerOutput.endsWith(".json")
-                && !lowerOutput.endsWith(".md")
-                && !lowerOutput.endsWith(".markdown")
-                && !lowerOutput.endsWith(".adoc")) {
+        // ИСПРАВЛЕНИЕ: Заменяем toLowerCase() на endsWith с игнорированием регистра
+        boolean hasValidExtension = hasValidExtension(outputPath);
+        if (!hasValidExtension) {
             throw new CommandLine.ParameterException(
                     new CommandLine(this), "Неподдерживаемое расширение выходного файла");
         }
@@ -185,5 +188,24 @@ public class Application implements Runnable {
                 throw new CommandLine.ParameterException(new CommandLine(this), "Файл не найден: " + path);
             }
         }
+    }
+
+    // ИСПРАВЛЕНИЕ: Выносим проверку расширения в отдельный метод
+    private boolean hasValidExtension(String filename) {
+        return endsWithIgnoreCase(filename, ".json")
+                || endsWithIgnoreCase(filename, ".md")
+                || endsWithIgnoreCase(filename, ".markdown")
+                || endsWithIgnoreCase(filename, ".adoc");
+    }
+
+    // Вспомогательный метод для проверки окончания строки без учета регистра
+    private boolean endsWithIgnoreCase(String str, String suffix) {
+        if (str == null || suffix == null) {
+            return false;
+        }
+        if (str.length() < suffix.length()) {
+            return false;
+        }
+        return str.regionMatches(true, str.length() - suffix.length(), suffix, 0, suffix.length());
     }
 }
