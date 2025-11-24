@@ -25,15 +25,26 @@ public class LineParser {
             return Optional.empty();
         }
 
+        line = line.trim();
+
         Matcher matcher = LOG_PATTERN.matcher(line);
         if (!matcher.matches()) {
-            if (strict) throw new RuntimeException("Некорректный формат строки лога: " + line);
-            return Optional.empty();
+            // Fallback для строк с пробелами в пути
+            Pattern FALLBACK_PATTERN = Pattern.compile("^(?<ip>\\S+) \\S+ \\S+ \\[(?<date>[^\\]]+)\\] "
+                    + "\"(?<method>\\S+) (?<path>[^\"]+) (?<protocol>\\S+)\" "
+                    + "(?<status>\\d{3}) (?<bytes>\\d+|-) "
+                    + "\"(?<referrer>[^\"]*)\" \"(?<agent>[^\"]*)\"$");
+
+            matcher = FALLBACK_PATTERN.matcher(line);
+            if (!matcher.matches()) {
+                if (strict) throw new RuntimeException("Некорректный формат строки лога: " + line);
+                return Optional.empty();
+            }
         }
 
         try {
             String dateStr = matcher.group("date");
-            // Некоторые даты могут иметь лишние пробелы в часовом поясе
+            // Исправляем пробелы в часовом поясе
             dateStr = dateStr.replaceAll("\\s+", " ");
 
             ZonedDateTime zdt = ZonedDateTime.parse(dateStr, DATE_FORMAT);
@@ -44,11 +55,7 @@ public class LineParser {
             String bytesStr = matcher.group("bytes");
             long bytes = bytesStr.equals("-") ? 0 : Long.parseLong(bytesStr);
 
-            String path = matcher.group("path");
-            // Убедимся, что путь правильно обработан
-            if (path.contains(" ")) {
-                path = path.replaceAll("\\s+", "");
-            }
+            String path = matcher.group("path").trim();
 
             return Optional.of(new LogEntry(
                     matcher.group("ip"),

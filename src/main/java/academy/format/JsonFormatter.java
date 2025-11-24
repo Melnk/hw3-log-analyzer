@@ -44,7 +44,6 @@ public class JsonFormatter implements Formatter {
     private String formatResources(StatsResult result) {
         List<String> resourceEntries = result.requestsByPath().entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(10) // Топ 10 ресурсов
                 .map(entry -> String.format(
                         "{%n \"resource\": \"%s\",%n \"totalRequestsCount\": %d%n }",
                         escapeJson(entry.getKey()), entry.getValue()))
