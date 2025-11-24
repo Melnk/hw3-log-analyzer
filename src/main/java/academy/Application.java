@@ -102,8 +102,9 @@ public class Application implements Runnable {
 
             var stats = collector.build();
 
+            String formatLower = format.toLowerCase();
             Formatter formatter =
-                    switch (format.toLowerCase()) {
+                    switch (formatLower) {
                         case "json" -> new JsonFormatter();
                         case "markdown", "md" -> new MarkdownFormatter();
                         case "adoc" -> new AdocFormatter();
@@ -165,12 +166,10 @@ public class Application implements Runnable {
                     new CommandLine(this), "Формат должен быть json, markdown или adoc");
         }
 
-        // Проверка выходного файла
         if (outputPath == null || outputPath.isBlank()) {
             throw new CommandLine.ParameterException(new CommandLine(this), "Укажите --output");
         }
 
-        // Проверка расширения выходного файла
         String lowerOutput = outputPath.toLowerCase();
         if (!lowerOutput.endsWith(".json")
                 && !lowerOutput.endsWith(".md")
