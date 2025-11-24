@@ -14,6 +14,33 @@
     <artifactId>hw3-logs</artifactId>
     <version>${revision}</version>
 
+    <!-- ДОБАВЛЕНО: Альтернативные репозитории -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo1.maven.org/maven2</url>
+        </repository>
+        <repository>
+            <id>central-alt</id>
+            <name>Maven Central Alternative</name>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+    </repositories>
+
+    <pluginRepositories>
+        <pluginRepository>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo1.maven.org/maven2</url>
+        </pluginRepository>
+        <pluginRepository>
+            <id>central-alt</id>
+            <name>Maven Central Alternative</name>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </pluginRepository>
+    </pluginRepositories>
+
     <properties>
         <revision>1.0</revision>
 
@@ -464,7 +491,7 @@
                                 <rules>
                                     <requireJavaVersion>
                                         <version>[${jdk.version},)</version>
-                                        <message>JDK version must be at least ${jdk.version}</message>
+                                        <message>JDK version must be at least ${jdk.version</message>
                                     </requireJavaVersion>
                                     <requireMavenVersion>
                                         <version>[${maven.version},)</version>
@@ -697,17 +724,6 @@
                         <phase>package</phase>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.3</version>
-                <configuration>
-                    <argLine>--enable-preview</argLine>
-                    <useSystemClassLoader>false</useSystemClassLoader>
-                    <forkCount>1</forkCount>
-                    <reuseForks>false</reuseForks>
-                </configuration>
             </plugin>
 
             <!-- ДОБАВЛЕНО: PMD проверка -->
