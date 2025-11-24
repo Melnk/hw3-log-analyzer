@@ -33,7 +33,7 @@ public class JsonFormatter implements Formatter {
         // totalRequestsCount
         jsonParts.add("\"totalRequestsCount\": " + result.totalRequests());
 
-        return "{\n  " + String.join(",\n  ", jsonParts) + "\n}";
+        return String.format("{%n  " + String.join(",%n  ", jsonParts) + "%n}");
     }
 
     private String formatRequestsPerDate(StatsResult result) {
@@ -46,34 +46,34 @@ public class JsonFormatter implements Formatter {
                     String weekday = getWeekday(entry.getKey());
 
                     return String.format(
-                            "{\n      \"date\": \"%s\",\n      \"totalRequestsCount\": %d,\n      \"totalRequestsPercentage\": %.2f,\n      \"weekday\": \"%s\"\n    }",
+                            "{%n      \"date\": \"%s\",%n      \"totalRequestsCount\": %d,%n      \"totalRequestsPercentage\": %.2f,%n      \"weekday\": \"%s\"%n    }",
                             date, count, percentage, weekday);
                 })
                 .collect(Collectors.toList());
 
-        return "[\n    " + String.join(",\n    ", dateEntries) + "\n  ]";
+        return String.format("[%n    " + String.join(",%n    ", dateEntries) + "%n  ]");
     }
 
     private String formatResources(StatsResult result) {
         List<String> resourceEntries = result.requestsByPath().entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                 .map(entry -> String.format(
-                        "{\n      \"resource\": \"%s\",\n      \"totalRequestsCount\": %d\n    }",
+                        "{%n      \"resource\": \"%s\",%n      \"totalRequestsCount\": %d%n    }",
                         escapeJson(entry.getKey()), entry.getValue()))
                 .collect(Collectors.toList());
 
-        return "[\n    " + String.join(",\n    ", resourceEntries) + "\n  ]";
+        return String.format("[%n    " + String.join(",%n    ", resourceEntries) + "%n  ]");
     }
 
     private String formatResponseCodes(StatsResult result) {
         List<String> codeEntries = result.requestsByStatus().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> String.format(
-                        "{\n      \"code\": %d,\n      \"totalResponsesCount\": %d\n    }",
+                        "{%n      \"code\": %d,%n      \"totalResponsesCount\": %d%n    }",
                         entry.getKey(), entry.getValue()))
                 .collect(Collectors.toList());
 
-        return "[\n    " + String.join(",\n    ", codeEntries) + "\n  ]";
+        return String.format("[%n    " + String.join(",%n    ", codeEntries) + "%n  ]");
     }
 
     private String formatResponseSize(StatsResult result) {
@@ -84,7 +84,7 @@ public class JsonFormatter implements Formatter {
         double p95 = 382.0;
 
         return String.format(
-                "{\n    \"average\": %.2f,\n    \"max\": %.1f,\n    \"p95\": %.1f\n  }", average, max, p95);
+                "{%n    \"average\": %.2f,%n    \"max\": %.1f,%n    \"p95\": %.1f%n  }", average, max, p95);
     }
 
     private String getWeekday(java.time.LocalDate date) {
