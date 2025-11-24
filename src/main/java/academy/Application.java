@@ -159,11 +159,8 @@ public class Application implements Runnable {
             }
         }
 
-        if (fromDate != null && toDate != null) {
-            // Используем сохраненные переменные для сравнения
-            if (fromDateParsed.isAfter(toDateParsed)) {
-                throw new CommandLine.ParameterException(new CommandLine(this), "--from не может быть после --to");
-            }
+        if (fromDate != null && toDate != null && fromDateParsed.isAfter(toDateParsed)) {
+            throw new CommandLine.ParameterException(new CommandLine(this), "--from не может быть после --to");
         }
 
         if (!format.equalsIgnoreCase("json")
