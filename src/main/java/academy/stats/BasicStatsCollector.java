@@ -43,7 +43,6 @@ public class BasicStatsCollector implements StatsCollector {
 
     @Override
     public StatsResult build() {
-        // Вычисление статистики по размерам ответов
         double average = calculateAverage();
         long max = calculateMax();
         double p95 = calculatePercentile(95);
@@ -84,7 +83,7 @@ public class BasicStatsCollector implements StatsCollector {
 
         List<Long> sorted = responseSizes.stream().sorted().collect(Collectors.toList());
 
-        double index = (percentile / 100.0) * (sorted.size() - 1);
+        double index = percentile / 100.0 * (sorted.size() - 1);
         int lower = (int) Math.floor(index);
         int upper = (int) Math.ceil(index);
 
