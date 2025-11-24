@@ -491,7 +491,7 @@
                                 <rules>
                                     <requireJavaVersion>
                                         <version>[${jdk.version},)</version>
-                                        <message>JDK version must be at least ${jdk.version</message>
+                                        <message>JDK version must be at least ${jdk.version}</message>
                                     </requireJavaVersion>
                                     <requireMavenVersion>
                                         <version>[${maven.version},)</version>
@@ -621,7 +621,7 @@
                     <configuration>
                         <updatePomFile>true</updatePomFile>
                         <flattenMode>resolveCiFriendliesOnly</flattenMode>
-                        <outputDirectory>${project.build.directory}</outputDirectory>
+                        <outputDirectory>${project.build.directory</outputDirectory>
                     </configuration>
                 </plugin>
                 <plugin>
