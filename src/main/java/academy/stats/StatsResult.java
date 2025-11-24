@@ -3,6 +3,7 @@ package academy.stats;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Set;
 
 public record StatsResult(
         long totalRequests,
@@ -13,6 +14,7 @@ public record StatsResult(
         LocalDateTime firstRequest,
         LocalDateTime lastRequest,
         Map<LocalDate, Long> requestsPerDate,
-        double avgSize,
-        long maxSize,
-        long p95Size) {}
+        double averageBytes,
+        long maxBytes,
+        double p95Bytes,
+        Set<String> uniqueProtocols) {}
